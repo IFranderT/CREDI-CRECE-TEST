@@ -1,0 +1,6 @@
+android/
+ios/
+node_modules/
+.expo/
+dist/
+# google-services.json debe subirse al build (notificaciones Android)

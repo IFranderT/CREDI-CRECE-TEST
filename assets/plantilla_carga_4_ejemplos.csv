@@ -1,0 +1,5 @@
+cedula,documento_tipo,primer_nombre,primer_apellido,segundo_nombre,segundo_apellido,nombre_completo,telefono,direccion,actividad_economica,cobrador_email,monto_desembolsado,plazo_semanas,tasa_mensual,tipo_frecuencia,dias_cobro,dias_mes,fecha_desembolso,saldo_pendiente,monto_pagado_historico,fecha_ultimo_abono,semanas_pagadas,latitud,longitud,orden_visita
+0011208760015A,nacional,Maria,Lopez,,,Maria Elena Lopez,88881234,"Barrio San Juan, Esteli",Ventas,cobrador1,8000,12,10,SEMANAL,"LUNES,MIERCOLES,VIERNES",,2026-01-15,5200,,,4,13.0882,-86.3578,1
+PASSPORT-HX9912,extranjero,Carlos,Meza,,,Carlos Meza,86545678,"Barrio El Rosario, Esteli",Taller mecanico,cobrador1,6000,22,10,SEMANAL,"LUNES,MARTES,VIERNES",,2026-01-24,4200,,,2,13.0948,-86.3485,2
+,nacional,Ana,Garcia,,,Ana Garcia,81239012,"Barrio La Trinidad, Esteli",Pulperia,cobrador2,5000,10,10,SEMANAL,"MARTES,JUEVES",,2026-01-20,3800,,,3,13.0855,-86.3448,1
+0012207900040D,nacional,Pedro,Rivas,,,Pedro Rivas,85554422,"Barrio Nueva Segovia, Esteli",Agricultura,cobrador2,7500,12,10,DIAS_MES,,"15,30",2025-12-10,6100,,,5,13.091,-86.352,2
