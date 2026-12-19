@@ -48,7 +48,7 @@ export default {
       softwareKeyboardLayoutMode: 'resize',
       adaptiveIcon: {
         foregroundImage: './assets/adaptive-icon.png',
-        backgroundColor: '#ffffff',
+        backgroundColor: '#7432ED',
       },
       permissions: [
         'ACCESS_COARSE_LOCATION',
@@ -82,7 +82,7 @@ export default {
         'expo-notifications',
         {
           icon: './assets/notification-icon.png',
-          color: '#1e40af',
+          color: '#7432ED',
           defaultChannel: 'cobros-admin',
           sounds: [],
         },
