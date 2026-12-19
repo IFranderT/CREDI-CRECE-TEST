@@ -1037,7 +1037,7 @@ export default function RutaDiariaScreen() {
         Alert.alert(
           'Sin conexión al servidor',
           [
-            res.error || diag.error || 'No hubo respuesta de credi-crece-api-2026.vercel.app.',
+            res.error || diag.error || 'No hubo respuesta del backend configurado.',
             lineas.length ? `\n\nPendientes en el teléfono:\n${lineas.join('\n')}` : '',
             motivos.length ? `\n\nPor qué:\n${motivos.map((m) => `• ${m}`).join('\n')}` : '',
             '\n\nLos cobros siguen guardados. Revise red y sincronice de nuevo.',

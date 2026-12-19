@@ -3,4 +3,6 @@ ios/
 node_modules/
 .expo/
 dist/
+.env
+.env.*
 # google-services.json debe subirse al build (notificaciones Android)

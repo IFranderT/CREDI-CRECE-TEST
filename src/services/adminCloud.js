@@ -35,7 +35,7 @@ const MSG_SIN_OPERADOR =
 
 const requireOnline = async (fn) => {
   if (!(await ensureOnline())) {
-    return { success: false, offline: true, message: 'No se pudo contactar el servidor (credi-crece-api-2026.vercel.app). Espere unos segundos y deslice para actualizar.' };
+    return { success: false, offline: true, message: 'No se pudo contactar el backend configurado. Espere unos segundos y deslice para actualizar.' };
   }
   try {
     return await fn();
@@ -60,7 +60,7 @@ const requireOnline = async (fn) => {
         'El API en produccion no tiene la ruta de recibo fisico. Despliegue el backend actualizado en Vercel (o reinicie npm start en local).';
     } else if (status === 404 && url.includes('diario-cobros')) {
       msg =
-        'El API en credi-crece-api-2026.vercel.app aún no tiene el diario contable. Suba el backend a GitHub (delveraz/credi-crece-api-2026) y redespliegue en Vercel.';
+        'El backend configurado aún no tiene el diario contable. Actualice su propio backend y vuelva a desplegarlo.';
     } else if (status === 404) {
       msg = 'Ruta no encontrada en el servidor. Reinicie el backend (npm start) o despliegue en Vercel.';
     }

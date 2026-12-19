@@ -46,7 +46,7 @@ export default function AdminDashboard() {
     const res = await fetchAdminCached('kpis_v2', forzar ? 0 : 30000, () => adminGetKpis());
     if (res.offline) {
       setOnline(false);
-      setServerHost('credi-crece-api-2026.vercel.app');
+      setServerHost('localhost');
       if (mostrarAlerta) {
         Alert.alert(
           'Sin conexión al servidor',

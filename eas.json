@@ -6,7 +6,8 @@
   "build": {
     "apk": {
       "distribution": "internal",
-      "channel": "production",
+      "channel": "preview",
+      "environment": "preview",
       "android": {
         "buildType": "apk"
       }

@@ -3210,7 +3210,7 @@ export const pushPendientesConReintento = async (
         success: false,
         offline: true,
         pendientesRestantes: pendAntes,
-        error: net.error || 'Sin respuesta del servidor (credi-crece-api-2026.vercel.app)',
+        error: net.error || 'Sin respuesta del backend configurado',
       };
       if (offlineStreak < 2) {
         await sleep(500);

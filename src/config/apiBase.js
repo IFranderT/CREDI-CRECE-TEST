@@ -10,7 +10,7 @@ export function getApiBaseUrl() {
   const fromExtra = extra.apiBaseUrl?.trim();
   if (fromExtra) return fromExtra.replace(/\/$/, '');
 
-  const host = (extra.apiHost || 'credi-crece-api-2026.vercel.app').trim();
+  const host = (extra.apiHost || 'localhost').trim();
   const port = extra.apiPort ? String(extra.apiPort).trim() : '';
 
   const esIpLan = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);

@@ -1,13 +1,14 @@
-const EAS_PROJECT_ID = '283fc6a4-6105-4336-9f0d-906e08c4e8f6';
+// Fill this with the new EAS project ID created for the test copy.
+const EAS_PROJECT_ID = 'f58cfee2-0960-4d26-8468-3ceed1ba226b';
 const fs = require('fs');
 const path = require('path');
 const tieneGoogleServices = fs.existsSync(path.join(__dirname, 'google-services.json'));
 
 export default {
   expo: {
-    name: 'Credi Crece',
-    slug: 'app-financiera',
-    owner: 'delveraz',
+    name: 'Credi Crece Prueba',
+    slug: 'credi-crece-prueba',
+    owner: 'ifrant',
     scheme: 'mifinanciera',
     version: '1.0.0',
     orientation: 'portrait',
@@ -22,14 +23,16 @@ export default {
     runtimeVersion: {
       policy: 'appVersion',
     },
-    updates: {
-      url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
-      requestHeaders: {
-        'expo-channel-name': 'production',
-      },
-      fallbackToCacheTimeout: 0,
-      checkAutomatically: 'ON_LOAD',
-    },
+    ...(EAS_PROJECT_ID
+      ? {
+          updates: {
+            url: `https://u.expo.dev/${EAS_PROJECT_ID}`,
+            requestHeaders: { 'expo-channel-name': 'preview' },
+            fallbackToCacheTimeout: 0,
+            checkAutomatically: 'ON_LOAD',
+          },
+        }
+      : {}),
     ios: {
       supportsTablet: true,
       infoPlist: {
@@ -37,7 +40,7 @@ export default {
       },
     },
     android: {
-      package: 'com.credicrece.app',
+      package: 'com.credicrece.app.test',
       versionCode: 21,
       userInterfaceStyle: 'light',
       edgeToEdgeEnabled: false,
@@ -87,13 +90,11 @@ export default {
       'expo-updates',
     ],
     extra: {
-      eas: {
-        projectId: EAS_PROJECT_ID,
-      },
+      ...(EAS_PROJECT_ID ? { eas: { projectId: EAS_PROJECT_ID } } : {}),
       /** Producción (Vercel). Para LAN local: EXPO_PUBLIC_API_URL=http://TU_IP:3000/api */
       apiBaseUrl:
-        process.env.EXPO_PUBLIC_API_URL || 'https://credi-crece-api-2026.vercel.app/api',
-      apiHost: process.env.EXPO_PUBLIC_API_HOST || 'credi-crece-api-2026.vercel.app',
+        process.env.EXPO_PUBLIC_API_URL || 'https://credi-crece-backend-test.vercel.app/api',
+      apiHost: process.env.EXPO_PUBLIC_API_HOST || 'localhost',
       apiPort: process.env.EXPO_PUBLIC_API_PORT || '',
       ruc: '1612710930000T',
       telefono: '86501317',
