@@ -299,6 +299,17 @@ export const registrarRenovacionConRefinanciamiento = async (
           if (!/UNIQUE|constraint|PRIMARY/i.test(msg)) throw insP;
         }
 
+        const claseCliente = ['A', 'B', 'C'].includes(
+          String(nuevoPrestamoData.clasificacion_credito || '').trim().toUpperCase()
+        )
+          ? String(nuevoPrestamoData.clasificacion_credito).trim().toUpperCase()
+          : 'C';
+        await db.runAsync(
+          `UPDATE Clientes SET clasificacion_credito = COALESCE(clasificacion_credito, ?)
+           WHERE id = ?`,
+          [claseCliente, nuevoPrestamoData.cliente_id]
+        );
+
         if (prorrogaNum > 0) {
           await aplicarProrrogaCongeladaTx(
             db,

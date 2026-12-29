@@ -24,11 +24,6 @@ export const cobradorGetPrestamosActivos = (cobradorId) =>
     api.get(`/cobrador/prestamos/${cobradorId}`).then((r) => r.data)
   );
 
-export const cobradorAplicarProrroga = (cobradorId, body) =>
-  requireOnline(() =>
-    api.post(`/cobrador/prorrogas/${cobradorId}`, body).then((r) => r.data)
-  );
-
 export const cobradorGetPagosPorFecha = (cobradorId, fecha) =>
   requireOnline(() =>
     api.get(`/cobrador/pagos/${cobradorId}`, { params: { fecha } }).then((r) => r.data)

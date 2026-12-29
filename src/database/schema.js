@@ -23,6 +23,7 @@ export const DDL_QUERIES = [
       id TEXT PRIMARY KEY,
       cedula TEXT UNIQUE NOT NULL,
       documento_tipo TEXT DEFAULT 'nacional',
+      clasificacion_credito TEXT,
       primer_nombre TEXT,
       segundo_nombre TEXT,
       primer_apellido TEXT,

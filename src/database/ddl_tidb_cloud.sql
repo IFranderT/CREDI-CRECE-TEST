@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS Clientes (
   id VARCHAR(36) NOT NULL,
   cedula VARCHAR(40) NOT NULL,
   documento_tipo VARCHAR(20) DEFAULT 'nacional',
+  clasificacion_credito VARCHAR(1) DEFAULT NULL,
   nombre_completo VARCHAR(150) NOT NULL,
   telefono VARCHAR(20) DEFAULT NULL,
   direccion TEXT DEFAULT NULL,

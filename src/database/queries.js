@@ -1687,6 +1687,7 @@ export const crearPrestamoLocal = async ({
   plazo,
   plazoBase,
   semanasProrroga = 0,
+  clasificacionCredito = 'C',
   preview,
   diasCobro,
   periodicidad = 'SEMANAL',
@@ -1721,6 +1722,14 @@ export const crearPrestamoLocal = async ({
 
   await db.execAsync('PRAGMA foreign_keys = ON;');
   await withDbTransaction(async (db) => {
+    const clase = ['A', 'B', 'C'].includes(String(clasificacionCredito || '').trim().toUpperCase())
+      ? String(clasificacionCredito).trim().toUpperCase()
+      : 'C';
+    await db.runAsync(
+      `UPDATE Clientes SET clasificacion_credito = COALESCE(clasificacion_credito, ?)
+       WHERE id = ?`,
+      [clase, clienteId]
+    );
     if (cerrarPrestamoAnteriorId) {
       await db.runAsync(
         `UPDATE Prestamos SET estado = 'Pagado', saldo_pendiente = 0, updated_at = ?, is_synced = 0 WHERE id = ?`,
@@ -3097,8 +3106,8 @@ export const guardarCliente = async (data) => {
     `INSERT INTO Clientes (
       id, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido,
       nombre_completo, cedula, documento_tipo, telefono, direccion, actividad_economica,
-      latitud, longitud, cobrador_id, is_synced, cloud_coords_synced, created_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, datetime('now'))
+      clasificacion_credito, latitud, longitud, cobrador_id, is_synced, cloud_coords_synced, created_at
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0, datetime('now'))
      ON CONFLICT(id) DO UPDATE SET
        primer_nombre = excluded.primer_nombre,
        segundo_nombre = excluded.segundo_nombre,
@@ -3110,6 +3119,7 @@ export const guardarCliente = async (data) => {
        telefono = excluded.telefono,
        direccion = excluded.direccion,
        actividad_economica = excluded.actividad_economica,
+       clasificacion_credito = COALESCE(excluded.clasificacion_credito, clasificacion_credito),
        latitud = COALESCE(excluded.latitud, latitud),
        longitud = COALESCE(excluded.longitud, longitud),
        cobrador_id = COALESCE(excluded.cobrador_id, cobrador_id),
@@ -3127,6 +3137,9 @@ export const guardarCliente = async (data) => {
       data.telefono || null,
       data.direccion || null,
       data.actividad_economica || null,
+      ['A', 'B', 'C'].includes(String(data.clasificacion_credito || '').toUpperCase())
+        ? String(data.clasificacion_credito).toUpperCase()
+        : 'C',
       latitud,
       longitud,
       cobradorId,

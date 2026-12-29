@@ -1,10 +1,15 @@
 import React, { useCallback } from 'react';
+import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { RUTAS } from '../../src/utils/navigation';
 import { PantallaProrrogas } from '../../src/components/PantallaProrrogas';
 import { adminGetPrestamos, adminNegociarCredito, adminCorregirPlazoProrroga } from '../../src/services/adminCloud';
 import { enriquecerPrestamoParaProrroga } from '../../src/utils/enriquecerProrroga';
+import { useAuthStore } from '../../src/store/useAuthStore';
+import { puedeConfigurarSistema } from '../../src/utils/rolOperativo';
+import { COLORS } from '../../src/constants/theme';
 
 export default function ProrrogasScreen() {
+  const { rol } = useAuthStore();
   const cargar = useCallback(async () => {
     const res = await adminGetPrestamos();
     if (!res.success) {
@@ -46,6 +51,16 @@ export default function ProrrogasScreen() {
     return adminCorregirPlazoProrroga(id, body);
   }, []);
 
+  if (!puedeConfigurarSistema(rol)) {
+    return (
+      <SafeAreaView style={styles.safe}>
+        <View style={styles.content}>
+          <Text style={styles.mensaje}>Solo el administrador puede autorizar y registrar prórrogas.</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
   return (
     <PantallaProrrogas
       titulo="Prórrogas y negociación"
@@ -61,3 +76,9 @@ export default function ProrrogasScreen() {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.bgScreen },
+  content: { flex: 1, padding: 20, justifyContent: 'center' },
+  mensaje: { color: COLORS.textMuted, fontSize: 15, lineHeight: 22, textAlign: 'center' },
+});

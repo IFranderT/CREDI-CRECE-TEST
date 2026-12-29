@@ -155,6 +155,7 @@ const pickCliente = (c) => ({
   telefono: c.telefono ?? null,
   direccion: c.direccion ?? null,
   actividad_economica: c.actividad_economica ?? null,
+  clasificacion_credito: c.clasificacion_credito ?? null,
   latitud: c.latitud != null && c.latitud !== '' ? Number(c.latitud) : null,
   longitud: c.longitud != null && c.longitud !== '' ? Number(c.longitud) : null,
   latitud_cobro: c.latitud_cobro != null && c.latitud_cobro !== '' ? Number(c.latitud_cobro) : null,
@@ -1317,8 +1318,8 @@ const migrarIdClienteLocal = async (db, localId, cloudId, cobradorId) => {
       `INSERT INTO Clientes (
         id, cedula, primer_nombre, segundo_nombre, primer_apellido, segundo_apellido,
         nombre_completo, telefono, direccion, actividad_economica, latitud, longitud,
-        cobrador_id, is_synced, cloud_coords_synced, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, ?), 1, 1, COALESCE(?, datetime('now')))`,
+        clasificacion_credito, cobrador_id, is_synced, cloud_coords_synced, created_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, ?), 1, 1, COALESCE(?, datetime('now')))`,
       [
         cloudId,
         local.cedula,
@@ -1332,6 +1333,7 @@ const migrarIdClienteLocal = async (db, localId, cloudId, cobradorId) => {
         local.actividad_economica,
         local.latitud,
         local.longitud,
+        local.clasificacion_credito,
         local.cobrador_id,
         cobradorId,
         local.created_at,

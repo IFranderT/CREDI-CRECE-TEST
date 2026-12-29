@@ -61,6 +61,11 @@ import { FRECUENCIA_DEFAULT, etiquetaFrecuencia, TIPO_SEMANAL, TIPO_DIAS_MES } f
 import SelectorFrecuenciaCobro from '../../src/components/SelectorFrecuenciaCobro';
 
 import CampoTasaEditable from '../../src/components/CampoTasaEditable';
+import SelectorClasificacionCredito from '../../src/components/SelectorClasificacionCredito';
+import {
+  normalizarClasificacionCredito,
+  tasaMensualSugerida,
+} from '../../src/utils/clasificacionCliente';
 
 import ModalBuscarCliente from '../../src/components/ModalBuscarCliente';
 
@@ -89,7 +94,7 @@ export default function NuevoPrestamoScreen() {
 
   const { usuario, rol } = useAuthStore();
 
-  const { params: finParams, listo: finListo } = useParametrosFinancieros();
+  const { listo: finListo } = useParametrosFinancieros();
 
   const [clientes, setClientes] = useState([]);
 
@@ -99,9 +104,9 @@ export default function NuevoPrestamoScreen() {
 
   const [plazoBase, setPlazoBase] = useState('12');
 
-  const [semanasProrroga, setSemanasProrroga] = useState('0');
 
   const [tasaMensualPct, setTasaMensualPct] = useState('10');
+  const [clasificacionCredito, setClasificacionCredito] = useState('C');
 
   const [diasCobro, setDiasCobro] = useState(FRECUENCIA_DEFAULT);
   const [tipoFrecuencia, setTipoFrecuencia] = useState(TIPO_SEMANAL);
@@ -109,7 +114,6 @@ export default function NuevoPrestamoScreen() {
 
   const [preview, setPreview] = useState(null);
 
-  const [tasaInicializada, setTasaInicializada] = useState(false);
 
   const [elegibilidad, setElegibilidad] = useState({});
 
@@ -153,25 +157,20 @@ export default function NuevoPrestamoScreen() {
 
   const plazoBaseNum = parseInt(plazoBase, 10) || 0;
 
-  const prorrogaNum = Math.max(0, parseInt(semanasProrroga, 10) || 0);
-
-  const plazoTotalNum = plazoBaseNum + prorrogaNum;
+  const prorrogaNum = 0;
+  const plazoTotalNum = plazoBaseNum;
 
   const resumenTasa = resumenTasaMensual(plazoBaseNum, tasaMensualPct);
 
 
 
   useEffect(() => {
-
-    if (finListo && !tasaInicializada) {
-
-      setTasaMensualPct(String(finParams.tasaMensualAutoPct || 10));
-
-      setTasaInicializada(true);
-
-    }
-
-  }, [finListo, finParams.tasaMensualAutoPct, tasaInicializada]);
+    if (!clienteId || !clienteSel) return;
+    const clase = normalizarClasificacionCredito(clienteSel.clasificacion_credito) || 'C';
+    setClasificacionCredito(clase);
+    setTasaMensualPct(String(tasaMensualSugerida(clase)));
+    setPreview(null);
+  }, [clienteId, clienteSel?.clasificacion_credito]);
 
 
 
@@ -276,7 +275,7 @@ export default function NuevoPrestamoScreen() {
 
     const ps = parseInt(plazoBase, 10);
 
-    const pr = Math.max(0, parseInt(semanasProrroga, 10) || 0);
+    const pr = 0;
 
     const m = parseFloat(monto);
 
@@ -532,6 +531,7 @@ export default function NuevoPrestamoScreen() {
       plazo_base_semanas: plazoBaseN,
       semanas_prorroga: prorrogaN,
       tasa_interes_aplicada: preview.tasaInteresAplicada,
+      clasificacion_credito: clasificacionCredito,
       cuota_semanal_base: preview.cuotaSemanalBase,
       monto_total_pagar: preview.montoTotalPagar,
       saldo_pendiente: preview.montoTotalPagar,
@@ -603,9 +603,8 @@ export default function NuevoPrestamoScreen() {
 
       const plazoBaseN = parseInt(plazoBase, 10);
 
-      const prorrogaN = Math.max(0, parseInt(semanasProrroga, 10) || 0);
-
-      const plazoTotalN = plazoBaseN + prorrogaN;
+      const prorrogaN = 0;
+      const plazoTotalN = plazoBaseN;
 
       const hoy = esAdmin ? fechaOperacion || hoyISO() : hoyISO();
 
@@ -664,6 +663,8 @@ export default function NuevoPrestamoScreen() {
         plazoBase: plazoBaseN,
 
         semanasProrroga: prorrogaN,
+
+        clasificacionCredito,
 
         preview,
 
@@ -885,22 +886,6 @@ export default function NuevoPrestamoScreen() {
 
           )}
 
-          <FormField
-
-            label="Semanas prorroga (sin interes extra)"
-
-            icon="calendar-plus"
-
-            keyboardType="numeric"
-
-            value={semanasProrroga}
-
-            onChangeText={(v) => { setSemanasProrroga(v); setPreview(null); }}
-
-            placeholder="0"
-
-          />
-
           {plazoTotalNum > 0 && (
 
             <Text style={styles.mesesHint}>
@@ -929,6 +914,19 @@ export default function NuevoPrestamoScreen() {
 
           />
 
+          {clienteSel ? (
+            <SelectorClasificacionCredito
+              value={clasificacionCredito}
+              editable={!normalizarClasificacionCredito(clienteSel.clasificacion_credito)}
+              preguntar={!normalizarClasificacionCredito(clienteSel.clasificacion_credito)}
+              onChange={(clase) => {
+                setClasificacionCredito(clase);
+                setTasaMensualPct(String(tasaMensualSugerida(clase)));
+                setPreview(null);
+              }}
+            />
+          ) : null}
+
         </View>
 
 
@@ -938,6 +936,7 @@ export default function NuevoPrestamoScreen() {
           <Text style={styles.sectionTitle}>{clienteId ? '4' : '3'}. Frecuencia de cobro</Text>
 
           <SelectorFrecuenciaCobro
+            soloSemanal
             tipo={tipoFrecuencia}
             dias={diasCobro}
             diasMes={diasMes}

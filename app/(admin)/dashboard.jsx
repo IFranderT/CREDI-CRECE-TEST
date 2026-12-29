@@ -31,7 +31,7 @@ const MODULOS = [
   { icon: 'undo', titulo: 'Corregir crédito', desc: 'Nuevos o renovaciones: monto, plazo, días', ruta: '/(admin)/corregir-renovacion', color: '#b45309', perm: 'renovaciones' },
   { icon: 'chart-bar', titulo: 'Reportes', desc: 'Finanzas', ruta: '/(admin)/reportes', color: '#16a34a', perm: 'reportes' },
   { icon: 'database', titulo: 'Respaldo SQL', desc: 'Exportar toda la nube', ruta: '/(admin)/respaldo-nube', color: '#334155', perm: 'respaldo', soloAdmin: true },
-  { icon: 'calendar-alt', titulo: 'Prorrogas y negociacion', desc: 'Plazo, mora o perdonar saldo', ruta: '/(admin)/prorrogas', color: '#dc2626', perm: 'prorrogas' },
+  { icon: 'calendar-alt', titulo: 'Prorrogas y negociacion', desc: 'Plazo, mora o perdonar saldo', ruta: '/(admin)/prorrogas', color: '#dc2626', perm: 'prorrogas', soloAdmin: true },
   { icon: 'info-circle', titulo: 'Acerca de', desc: 'App, desarrollador y version', ruta: '/(admin)/acerca-de', color: '#64748b', offlineOk: true },
 ];
 

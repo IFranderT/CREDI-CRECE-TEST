@@ -11,6 +11,7 @@ export const COLUMNAS = [
   'codigo_cliente',
   'cedula',
   'documento_tipo',
+  'clasificacion_credito',
   'primer_nombre',
   'segundo_nombre',
   'primer_apellido',
@@ -45,6 +46,7 @@ export const FILAS_EJEMPLO_CARTERA = [
     codigo_cliente: 'CC-1',
     cedula: '0011208760015A',
     documento_tipo: 'nacional',
+    clasificacion_credito: 'A',
     primer_nombre: 'Maria',
     segundo_nombre: 'Elena',
     primer_apellido: 'Lopez',
@@ -74,6 +76,7 @@ export const FILAS_EJEMPLO_CARTERA = [
     codigo_cliente: 'CC-2',
     cedula: 'PASSPORT-HX9912',
     documento_tipo: 'extranjero',
+    clasificacion_credito: 'B',
     primer_nombre: 'John',
     primer_apellido: 'Smith',
     segundo_nombre: '',
@@ -103,6 +106,7 @@ export const FILAS_EJEMPLO_CARTERA = [
     codigo_cliente: '3',
     cedula: '',
     documento_tipo: 'nacional',
+    clasificacion_credito: 'C',
     primer_nombre: 'Ana',
     segundo_nombre: 'Sofia',
     primer_apellido: 'Garcia',
@@ -366,6 +370,11 @@ export function prepararFilasCarga(rows) {
           ? 'extranjero'
           : 'nacional';
 
+      const clasificacionRaw = pick('clasificacion_credito');
+      const clasificacion_credito = clasificacionRaw == null
+        ? ''
+        : String(clasificacionRaw).trim().toUpperCase();
+
       let cedula = pick('cedula');
       if (cedula != null) cedula = normalizarCedula(cedula);
 
@@ -373,6 +382,7 @@ export function prepararFilasCarga(rows) {
         codigo_cliente: pick('codigo_cliente', 'no', 'cliente_id', 'numero') ?? '',
         cedula: cedula || '',
         documento_tipo,
+        clasificacion_credito,
         primer_nombre,
         segundo_nombre,
         primer_apellido,

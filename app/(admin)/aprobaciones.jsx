@@ -21,6 +21,8 @@ import { useParametrosFinancieros } from '../../src/hooks/useParametrosFinancier
 import { FRECUENCIA_DEFAULT } from '../../src/utils/frecuenciaCobro';
 
 import CampoTasaEditable from '../../src/components/CampoTasaEditable';
+import SelectorClasificacionCredito from '../../src/components/SelectorClasificacionCredito';
+import { normalizarClasificacionCredito, tasaMensualSugerida } from '../../src/utils/clasificacionCliente';
 
 import { adminGetPrestamos, adminRenovacion } from '../../src/services/adminCloud';
 
@@ -42,7 +44,7 @@ import { hoyCalendarioISO } from '../../src/utils/diasCobro';
 
 export default function AprobacionesScreen() {
   const { usuario } = useAuthStore();
-  const { params: finParams, listo: finListo } = useParametrosFinancieros();
+  const { listo: finListo } = useParametrosFinancieros();
 
   const [prestamos, setPrestamos] = useState([]);
 
@@ -53,11 +55,9 @@ export default function AprobacionesScreen() {
 
   const [plazoBase, setPlazoBase] = useState('16');
 
-  const [semanasProrroga, setSemanasProrroga] = useState('0');
 
   const [tasaMensualPct, setTasaMensualPct] = useState('10');
-
-  const [tasaInicializada, setTasaInicializada] = useState(false);
+  const [clasificacionCredito, setClasificacionCredito] = useState('C');
 
   const [diasCobro] = useState(FRECUENCIA_DEFAULT);
 
@@ -70,9 +70,9 @@ export default function AprobacionesScreen() {
 
   const plazoBaseNum = parseInt(plazoBase, 10) || 0;
 
-  const prorrogaNum = Math.max(0, parseInt(semanasProrroga, 10) || 0);
+  const prorrogaNum = 0;
 
-  const plazoTotalNum = plazoBaseNum + prorrogaNum;
+  const plazoTotalNum = plazoBaseNum;
 
   const limpiarSimulacion = useCallback(() => setResultado(null), []);
   useLimpiarSimulacionAlSalir(limpiarSimulacion, [seleccionado?.id]);
@@ -94,16 +94,11 @@ export default function AprobacionesScreen() {
 
 
   useEffect(() => {
-
-    if (finListo && !tasaInicializada) {
-
-      setTasaMensualPct(String(finParams.tasaMensualAutoPct || 10));
-
-      setTasaInicializada(true);
-
-    }
-
-  }, [finListo, finParams.tasaMensualAutoPct, tasaInicializada]);
+    const clase = normalizarClasificacionCredito(seleccionado?.clasificacion_credito) || 'C';
+    setClasificacionCredito(clase);
+    setTasaMensualPct(String(tasaMensualSugerida(clase)));
+    setResultado(null);
+  }, [seleccionado?.id, seleccionado?.clasificacion_credito]);
 
 
 
@@ -113,7 +108,7 @@ export default function AprobacionesScreen() {
 
     const ps = parseInt(plazoBase, 10);
 
-    const pr = Math.max(0, parseInt(semanasProrroga, 10) || 0);
+    const pr = 0;
 
     if (!ps) return Alert.alert('Ingrese semanas base');
 
@@ -170,9 +165,9 @@ export default function AprobacionesScreen() {
     const hoy = fechaOperacion || hoyCalendarioISO();
     const ps = parseInt(plazoBase, 10);
 
-    const pr = Math.max(0, parseInt(semanasProrroga, 10) || 0);
+    const pr = 0;
 
-    const plazoTotal = ps + pr;
+    const plazoTotal = ps;
 
     const liq =
       resultado.liquidacion ||
@@ -213,6 +208,7 @@ export default function AprobacionesScreen() {
         monto_total_pagar: resultado.nuevoMontoTotalAPagar,
         saldo_pendiente: resultado.nuevoMontoTotalAPagar,
         dias_de_cobro: diasCobro,
+        clasificacion_credito: clasificacionCredito,
         fecha_desembolso: hoy,
         cobrador_registro_id: usuario?.id || null,
         cobrador_entrega_id: usuario?.id || null,
@@ -459,26 +455,6 @@ export default function AprobacionesScreen() {
 
         />
 
-        <TextInput
-
-          style={styles.input}
-
-          keyboardType="numeric"
-
-          value={semanasProrroga}
-
-          onChangeText={(v) => {
-
-            setSemanasProrroga(v);
-
-            setResultado(null);
-
-          }}
-
-          placeholder="Semanas prorroga (0 si ninguna)"
-
-        />
-
         {plazoTotalNum > 0 ? (
           <Text style={styles.metaHint}>
             Plazo total: {plazoTotalNum} sem{prorrogaNum > 0 ? ` (${plazoBaseNum}+${prorrogaNum})` : ''}
@@ -503,6 +479,17 @@ export default function AprobacionesScreen() {
 
           resumenGlobal={plazoBaseNum > 0 ? resumenTasa.etiqueta : null}
 
+        />
+
+        <SelectorClasificacionCredito
+          value={clasificacionCredito}
+          editable={!normalizarClasificacionCredito(seleccionado?.clasificacion_credito)}
+          preguntar={!normalizarClasificacionCredito(seleccionado?.clasificacion_credito)}
+          onChange={(clase) => {
+            setClasificacionCredito(clase);
+            setTasaMensualPct(String(tasaMensualSugerida(clase)));
+            setResultado(null);
+          }}
         />
 
         <SelectorFechaOperacion

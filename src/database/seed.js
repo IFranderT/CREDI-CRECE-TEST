@@ -21,8 +21,8 @@ export const seedDatosDemo = async (cobradorId) => {
 
   for (const c of clientes) {
     await db.runAsync(
-      `INSERT INTO Clientes (id, cedula, nombre_completo, telefono, direccion, is_synced)
-       VALUES (?, ?, ?, ?, ?, 0)`,
+      `INSERT INTO Clientes (id, cedula, nombre_completo, telefono, direccion, clasificacion_credito, is_synced)
+       VALUES (?, ?, ?, ?, ?, 'C', 0)`,
       [c.id, c.cedula, c.nombre, c.tel, c.dir]
     );
   }

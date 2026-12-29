@@ -310,6 +310,29 @@ export default function NuevoClienteScreen() {
           <FormField label="Actividad economica o laboral" icon="briefcase" value={form.actividad_economica} onChangeText={(v) => set('actividad_economica', v)} />
         </View>
 
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Clasificación del cliente</Text>
+          <Text style={styles.hintDoc}>Seleccione A, B o C. Si no cambia la opción, se guardará como Cliente C.</Text>
+          <View style={styles.tipoRow}>
+            {['A', 'B', 'C'].map((clasificacion) => {
+              const selected = form.clasificacion_credito === clasificacion;
+              return (
+                <TouchableOpacity
+                  key={clasificacion}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected }}
+                  style={[styles.tipoChip, selected && styles.tipoChipOn]}
+                  onPress={() => set('clasificacion_credito', clasificacion)}
+                >
+                  <Text style={[styles.tipoChipTxt, selected && styles.tipoChipTxtOn]}>
+                    Cliente {clasificacion}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
+
         <PrimaryButton
           title={
             guardando

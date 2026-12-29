@@ -49,6 +49,11 @@ import {
 import SelectorFrecuenciaCobro from '../../src/components/SelectorFrecuenciaCobro';
 
 import CampoTasaEditable from '../../src/components/CampoTasaEditable';
+import SelectorClasificacionCredito from '../../src/components/SelectorClasificacionCredito';
+import {
+  normalizarClasificacionCredito,
+  tasaMensualSugerida,
+} from '../../src/utils/clasificacionCliente';
 
 import SeccionFiadorGarantias from '../../src/components/SeccionFiadorGarantias';
 import SelectorEntregaEfectivo from '../../src/components/SelectorEntregaEfectivo';
@@ -77,7 +82,7 @@ export default function RenovarPrestamoScreen() {
   const { usuario, rol } = useAuthStore();
   const esAdminCampo = checkAdminCampo(rol);
 
-  const { params: finParams, listo: finListo } = useParametrosFinancieros();
+  const { listo: finListo } = useParametrosFinancieros();
 
   const saldoParam = Array.isArray(saldo) ? saldo[0] : saldo;
   const [saldoNum, setSaldoNum] = useState(
@@ -88,9 +93,9 @@ export default function RenovarPrestamoScreen() {
 
   const [plazoBase, setPlazoBase] = useState('16');
 
-  const [semanasProrroga, setSemanasProrroga] = useState('0');
 
   const [tasaMensualPct, setTasaMensualPct] = useState('10');
+  const [clasificacionCredito, setClasificacionCredito] = useState('C');
 
   const [diasCobro, setDiasCobro] = useState(FRECUENCIA_DEFAULT);
   const [tipoFrecuencia, setTipoFrecuencia] = useState(TIPO_SEMANAL);
@@ -98,7 +103,6 @@ export default function RenovarPrestamoScreen() {
 
   const [resultado, setResultado] = useState(null);
 
-  const [tasaInicializada, setTasaInicializada] = useState(false);
 
   const [fiador, setFiador] = useState(fiadorVacio());
 
@@ -111,7 +115,9 @@ export default function RenovarPrestamoScreen() {
   const [numeroReciboFisico, setNumeroReciboFisico] = useState('');
   const [docModal, setDocModal] = useState({ visible: false, documento: null, prestamoId: null, telefono: null });
 
-  const [clienteInfo, setClienteInfo] = useState({ nombre: '', cedula: '', telefono: '', codigo: '' });
+  const [clienteInfo, setClienteInfo] = useState({
+    nombre: '', cedula: '', telefono: '', codigo: '', clasificacion_credito: null,
+  });
   const [entregaEfectivoId, setEntregaEfectivoId] = useState(null);
   const [opcionesEntregaNube, setOpcionesEntregaNube] = useState(null);
   const [cargandoInicial, setCargandoInicial] = useState(true);
@@ -123,9 +129,9 @@ export default function RenovarPrestamoScreen() {
 
   const plazoBaseNum = parseInt(plazoBase, 10) || 0;
 
-  const prorrogaNum = Math.max(0, parseInt(semanasProrroga, 10) || 0);
+  const prorrogaNum = 0;
 
-  const plazoTotalNum = plazoBaseNum + prorrogaNum;
+  const plazoTotalNum = plazoBaseNum;
 
   const resumenTasa = resumenTasaMensual(plazoBaseNum, tasaMensualPct);
 
@@ -137,20 +143,6 @@ export default function RenovarPrestamoScreen() {
   const clienteKey = Array.isArray(clienteId) ? clienteId[0] : clienteId;
   const prestamoKey = Array.isArray(prestamoId) ? prestamoId[0] : prestamoId;
   useLimpiarSimulacionAlSalir(limpiarSimulacion, [clienteKey, prestamoKey]);
-
-
-
-  useEffect(() => {
-
-    if (finListo && !tasaInicializada) {
-
-      setTasaMensualPct(String(finParams.tasaMensualAutoPct || 10));
-
-      setTasaInicializada(true);
-
-    }
-
-  }, [finListo, finParams.tasaMensualAutoPct, tasaInicializada]);
 
 
 
@@ -184,9 +176,8 @@ export default function RenovarPrestamoScreen() {
           dias_de_cobro: val.prestamo.dias_de_cobro,
           dias_mes: val.prestamo.dias_mes,
         });
-        setTipoFrecuencia(freq.tipo);
+        setTipoFrecuencia(TIPO_SEMANAL);
         setDiasCobro(freq.diasSemana.length ? freq.diasSemana : FRECUENCIA_DEFAULT);
-        setDiasMes(freq.diasMes.length ? freq.diasMes : [15, 30]);
       }
 
       if (val.prestamo?.saldo_pendiente != null) {
@@ -204,11 +195,15 @@ export default function RenovarPrestamoScreen() {
         .then(([cliRes, cobRes]) => {
           const c = (cliRes.data || []).find((row) => String(row.id) === String(clienteId));
           if (c) {
+            const clase = normalizarClasificacionCredito(c.clasificacion_credito) || 'C';
+            setClasificacionCredito(clase);
+            setTasaMensualPct(String(tasaMensualSugerida(clase)));
             setClienteInfo({
               nombre: c.nombre_completo || '',
               cedula: c.cedula || '',
               telefono: c.telefono || '',
               codigo: c.id || String(clienteId),
+              clasificacion_credito: normalizarClasificacionCredito(c.clasificacion_credito),
             });
           }
           const cobs = cobRes?.success ? cobRes.data || [] : [];
@@ -235,11 +230,15 @@ export default function RenovarPrestamoScreen() {
     obtenerDetalleCliente(String(clienteId))
       .then((d) => {
         if (d?.cliente) {
+          const clase = normalizarClasificacionCredito(d.cliente.clasificacion_credito) || 'C';
+          setClasificacionCredito(clase);
+          setTasaMensualPct(String(tasaMensualSugerida(clase)));
           setClienteInfo({
             nombre: d.cliente.nombre_completo || '',
             cedula: d.cliente.cedula || '',
             telefono: d.cliente.telefono || '',
             codigo: d.cliente.id || String(clienteId),
+            clasificacion_credito: normalizarClasificacionCredito(d.cliente.clasificacion_credito),
           });
         }
       })
@@ -253,7 +252,7 @@ export default function RenovarPrestamoScreen() {
 
     const ps = parseInt(plazoBase, 10);
 
-    const pr = Math.max(0, parseInt(semanasProrroga, 10) || 0);
+    const pr = 0;
 
     if (!ps) return Alert.alert('Plazo invalido', 'Ingrese semanas base.');
 
@@ -358,9 +357,9 @@ export default function RenovarPrestamoScreen() {
     const datosFiador = fiadorParaGuardar(fiador);
     const plazoBaseN = parseInt(plazoBase, 10);
 
-    const prorrogaN = Math.max(0, parseInt(semanasProrroga, 10) || 0);
+    const prorrogaN = 0;
 
-    const plazoTotalN = plazoBaseN + prorrogaN;
+    const plazoTotalN = plazoBaseN;
     const diasAgenda = tipoFrecuencia === TIPO_DIAS_MES ? diasMes : diasCobro;
     const freqPayload = {
       dias_de_cobro: diasAgenda,
@@ -409,6 +408,7 @@ export default function RenovarPrestamoScreen() {
         nuevo_prestamo: {
           id: nuevoId,
           cliente_id: String(clienteId),
+          clasificacion_credito: clasificacionCredito,
           monto_desembolsado: resultado.nuevaBaseNominal,
           plazo_semanas: plazoTotalN,
           plazo_base_semanas: plazoBaseN,
@@ -452,6 +452,7 @@ export default function RenovarPrestamoScreen() {
         nuevo_prestamo: {
           id: nuevoId,
           cliente_id: String(clienteId),
+          clasificacion_credito: clasificacionCredito,
           monto_desembolsado: resultado.nuevaBaseNominal,
           plazo_semanas: plazoTotalN,
           plazo_base_semanas: plazoBaseN,
@@ -503,6 +504,7 @@ export default function RenovarPrestamoScreen() {
             {
               id: nube.id || nuevoId,
               cliente_id: String(clienteId),
+              clasificacion_credito: clasificacionCredito,
               monto_desembolsado: resultado.nuevaBaseNominal,
               plazo_semanas: plazoTotalN,
               plazo_base_semanas: plazoBaseN,
@@ -866,22 +868,6 @@ export default function RenovarPrestamoScreen() {
 
         )}
 
-        <FormField
-
-          label="Semanas prorroga (sin interes extra)"
-
-          icon="calendar-plus"
-
-          keyboardType="numeric"
-
-          value={semanasProrroga}
-
-          onChangeText={(v) => { setSemanasProrroga(v); setResultado(null); }}
-
-          placeholder="0"
-
-        />
-
         {plazoTotalNum > 0 && (
 
           <Text style={styles.mesesHint}>
@@ -910,11 +896,23 @@ export default function RenovarPrestamoScreen() {
 
         />
 
+        <SelectorClasificacionCredito
+          value={clasificacionCredito}
+          editable={!clienteInfo?.clasificacion_credito}
+          preguntar={!clienteInfo?.clasificacion_credito}
+          onChange={(clase) => {
+            setClasificacionCredito(clase);
+            setTasaMensualPct(String(tasaMensualSugerida(clase)));
+            setResultado(null);
+          }}
+        />
+
 
 
         <Text style={styles.sectionTitle}>Frecuencia de cobro</Text>
 
         <SelectorFrecuenciaCobro
+          soloSemanal
           tipo={tipoFrecuencia}
           dias={diasCobro}
           diasMes={diasMes}

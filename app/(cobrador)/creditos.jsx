@@ -49,7 +49,6 @@ export default function CreditosScreen() {
   const puedeCliente = usePermiso('clientes.crear');
   const puedePrestamo = usePermiso('prestamos.crear');
   const puedeRenovar = usePermiso('prestamos.renovar');
-  const puedeProrroga = usePermiso('prorrogas');
   const [clientes, setClientes] = useState([]);
   const [prestamosNube, setPrestamosNube] = useState({});
   const [cargando, setCargando] = useState(true);
@@ -200,12 +199,6 @@ export default function CreditosScreen() {
             <TouchableOpacity style={styles.chip} onPress={() => router.push('/(cobrador)/nuevo-prestamo')}>
               <FaIcon name="plus-circle" size={14} color="#fff" />
               <Text style={styles.chipTxt}>Nuevo prestamo</Text>
-            </TouchableOpacity>
-          )}
-          {puedeProrroga && (
-            <TouchableOpacity style={styles.chipSec} onPress={() => router.push('/(cobrador)/prorrogas')}>
-              <FaIcon name="calendar-alt" size={14} color="#dc2626" />
-              <Text style={styles.chipSecTxt}>Prorrogas</Text>
             </TouchableOpacity>
           )}
         </View>

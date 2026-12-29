@@ -143,6 +143,7 @@ export const initDB = async () => {
       `ALTER TABLE Clientes ADD COLUMN latitud_cobro REAL`,
       `ALTER TABLE Clientes ADD COLUMN longitud_cobro REAL`,
       `ALTER TABLE Clientes ADD COLUMN documento_tipo TEXT`,
+      `ALTER TABLE Clientes ADD COLUMN clasificacion_credito TEXT`,
       `CREATE TABLE IF NOT EXISTS Castigos_Perdida (
         id TEXT PRIMARY KEY,
         prestamo_id TEXT NOT NULL,

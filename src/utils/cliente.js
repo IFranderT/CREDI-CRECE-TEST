@@ -107,4 +107,5 @@ export const clienteVacio = () => ({
   telefono: '',
   direccion: '',
   actividad_economica: '',
+  clasificacion_credito: 'C',
 });

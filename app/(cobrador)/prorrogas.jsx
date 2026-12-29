@@ -1,35 +1,28 @@
-import React, { useCallback } from 'react';
-import { useAuthStore } from '../../src/store/useAuthStore';
-import { PantallaProrrogas } from '../../src/components/PantallaProrrogas';
-import { cobradorAplicarProrroga, cobradorGetPrestamosActivos } from '../../src/services/cobradorCloud';
-import { enriquecerPrestamoParaProrroga } from '../../src/utils/enriquecerProrroga';
+import React from 'react';
+import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
+import { ScreenHeader } from '../../src/components/ui';
+import { RUTAS } from '../../src/utils/navigation';
+import { COLORS } from '../../src/constants/theme';
 
 export default function ProrrogasCobradorScreen() {
-  const { usuario } = useAuthStore();
-
-  const cargar = useCallback(async () => {
-    const res = await cobradorGetPrestamosActivos(usuario?.id);
-    if (!res.success) throw new Error(res.message || 'No se pudieron cargar préstamos');
-    const data = (res.data || []).map(enriquecerPrestamoParaProrroga);
-    return {
-      data,
-      resumen: {
-        cantidad: data.length,
-        vencidos: data.filter((p) => p.vencido).length,
-        con_prorroga: data.filter((p) => p.prorrogas_count > 0).length,
-        sin_prorroga: data.filter((p) => !p.prorrogas_count).length,
-      },
-    };
-  }, [usuario?.id]);
-
   return (
-    <PantallaProrrogas
-      titulo="Prórrogas"
-      subtitulo="Misma cuota · filtrar · agregar o sumar semanas"
-      backTo="/(cobrador)/creditos"
-      mostrarFiltros
-      cargarPrestamos={cargar}
-      aplicarProrroga={(body) => cobradorAplicarProrroga(usuario?.id, body)}
-    />
+    <SafeAreaView style={styles.safe}>
+      <View style={styles.content}>
+        <ScreenHeader
+          titulo="Prórrogas"
+          subtitulo="Gestión exclusiva del administrador"
+          backTo={RUTAS.cobradorCreditos}
+        />
+        <Text style={styles.mensaje}>
+          Solo el administrador puede autorizar y registrar prórrogas.
+        </Text>
+      </View>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: COLORS.bgScreen },
+  content: { flex: 1, padding: 20 },
+  mensaje: { color: COLORS.textMuted, fontSize: 15, lineHeight: 22 },
+});

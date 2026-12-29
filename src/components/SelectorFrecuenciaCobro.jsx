@@ -28,12 +28,13 @@ export default function SelectorFrecuenciaCobro({
   style,
   titulo = 'Frecuencia de cobro',
   fechaDesembolso = null,
+  soloSemanal = false,
 }) {
   // Estado local: la pestaña cambia al tocar aunque el padre no actualice `tipo` a tiempo.
-  const [modo, setModo] = useState(tipo === TIPO_DIAS_MES ? TIPO_DIAS_MES : TIPO_SEMANAL);
+  const [modo, setModo] = useState(!soloSemanal && tipo === TIPO_DIAS_MES ? TIPO_DIAS_MES : TIPO_SEMANAL);
   useEffect(() => {
-    setModo(tipo === TIPO_DIAS_MES ? TIPO_DIAS_MES : TIPO_SEMANAL);
-  }, [tipo]);
+    setModo(!soloSemanal && tipo === TIPO_DIAS_MES ? TIPO_DIAS_MES : TIPO_SEMANAL);
+  }, [tipo, soloSemanal]);
 
   const hoyDia = diaCobroHoy();
   const refDesembolso = fechaDesembolso || hoyCalendarioISO();
@@ -42,9 +43,10 @@ export default function SelectorFrecuenciaCobro({
   const omiteHoy = marcaHoy && esDiaDesembolso(refDesembolso, hoyCalendarioISO());
 
   const emit = (nextTipo, nextDias, nextMes) => {
-    setModo(nextTipo === TIPO_DIAS_MES ? TIPO_DIAS_MES : TIPO_SEMANAL);
+    const tipoFinal = soloSemanal ? TIPO_SEMANAL : nextTipo;
+    setModo(tipoFinal === TIPO_DIAS_MES ? TIPO_DIAS_MES : TIPO_SEMANAL);
     onChange?.({
-      tipo: nextTipo,
+      tipo: tipoFinal,
       dias: nextDias,
       diasMes: nextMes,
     });
@@ -53,9 +55,14 @@ export default function SelectorFrecuenciaCobro({
   return (
     <View style={[styles.card, style]}>
       <Text style={styles.titulo}>{titulo}</Text>
-      <Text style={styles.label}>Elija cómo se programa la ruta (el interés sigue: 1 mes = 4 semanas)</Text>
+      <Text style={styles.label}>
+        {soloSemanal
+          ? 'Elija los días de cobro semanal (el interés sigue: 1 mes = 4 semanas)'
+          : 'Elija cómo se programa la ruta (el interés sigue: 1 mes = 4 semanas)'}
+      </Text>
 
-      <View style={styles.modoRow}>
+      {!soloSemanal ? (
+        <View style={styles.modoRow}>
         <TouchableOpacity
           style={[styles.modoChip, modo === TIPO_SEMANAL && styles.modoChipSel]}
           onPress={() =>
@@ -78,7 +85,8 @@ export default function SelectorFrecuenciaCobro({
             Días del mes
           </Text>
         </TouchableOpacity>
-      </View>
+        </View>
+      ) : null}
 
       <Text style={styles.hint}>
         {etiquetaFrecuencia({
@@ -88,7 +96,7 @@ export default function SelectorFrecuenciaCobro({
         })}
       </Text>
 
-      {modo === TIPO_SEMANAL ? (
+      {soloSemanal || modo === TIPO_SEMANAL ? (
         <>
           <Text style={styles.subLabel}>Marque los días de la semana</Text>
           {omiteHoy ? (
